@@ -506,7 +506,7 @@ __global__ void ngramcps_persistent_kernel(
 
         int work_end = (work_base + BATCH_SIZE < total_tms) ? (work_base + BATCH_SIZE) : total_tms;
 
-        for (int idx = work_base + threadIdx.x; idx < work_end; idx += blockDim.x) {
+        for (int idx = work_base; idx < work_end; idx++) {
             const TuringMachine* tm = &tm_list[idx];
             TMResult* result = &results[idx];
 
@@ -575,7 +575,7 @@ __global__ void ngramcps_shared_kernel(
 
         int work_end = (work_base + BATCH_SIZE < total_tms) ? (work_base + BATCH_SIZE) : total_tms;
 
-        for (int idx = work_base + threadIdx.x; idx < work_end; idx += blockDim.x) {
+        for (int idx = work_base; idx < work_end; idx++) {
             const TuringMachine* tm = &tm_list[idx];
             TMResult* result = &results[idx];
 
@@ -1157,6 +1157,11 @@ std::vector<std::string> execute_round(
 
         unsigned long long p = 0, nh = 0, uk = 0;
         gpu_get_counters(&gpus[g], &p, &nh, &uk);
+        if (p != static_cast<unsigned long long>(chunk_size) || nh + uk != p) {
+            fprintf(stderr, "GPU %d processed %llu of %d machines (nonhalt=%llu, unknown=%llu); refusing incomplete results.\n",
+                    g, p, chunk_size, nh, uk);
+            exit(EXIT_FAILURE);
+        }
         total_nonhalt += nh;
         total_unknown += uk;
         total_halt += 0;
@@ -1507,9 +1512,9 @@ int main(int argc, char** argv) {
     printf("Final unknown:      %zu (%.4f%%)\n",
            current_seeds.size(),
            100.0 * current_seeds.size() / tms.size());
-    printf("Proved NONHALT:     %llu (%.4f%%)\n",
-           checkpoint.total_nonhalt.load(),
-           100.0 * checkpoint.total_nonhalt.load() / tms.size());
+    size_t total_nonhalt = tms.size() - current_seeds.size();
+    printf("Classified NONHALT: %zu (%.4f%%)\n",
+           total_nonhalt, 100.0 * total_nonhalt / tms.size());
     printf("\nOutput files:\n");
     printf("  Nonhalt: %s\n", checkpoint.nonhalt_path.c_str());
     printf("  Unknown: %s\n", checkpoint.unknown_path.c_str());
