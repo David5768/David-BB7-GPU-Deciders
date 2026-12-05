@@ -506,6 +506,7 @@ __global__ void ngramcps_persistent_kernel(
 
         int work_end = (work_base + BATCH_SIZE < total_tms) ? (work_base + BATCH_SIZE) : total_tms;
 
+        // Each thread processes the full batch it claims.
         for (int idx = work_base; idx < work_end; idx++) {
             const TuringMachine* tm = &tm_list[idx];
             TMResult* result = &results[idx];
@@ -575,6 +576,7 @@ __global__ void ngramcps_shared_kernel(
 
         int work_end = (work_base + BATCH_SIZE < total_tms) ? (work_base + BATCH_SIZE) : total_tms;
 
+        // Each thread processes the full batch it claims.
         for (int idx = work_base; idx < work_end; idx++) {
             const TuringMachine* tm = &tm_list[idx];
             TMResult* result = &results[idx];
@@ -725,6 +727,11 @@ void launch_kernel_on_gpu(
 
     CUDA_CHECK(cudaMalloc(&gpu->d_tm_list, tm_bytes));
     CUDA_CHECK(cudaMalloc(&gpu->d_results, result_bytes));
+    // Leave unprocessed machines unknown.
+    std::vector<TMResult> initial_results(total_tms, TMResult{});
+    for (auto& result : initial_results) result.result = RESULT_UNKNOWN;
+    CUDA_CHECK(cudaMemcpy(gpu->d_results, initial_results.data(), result_bytes,
+                          cudaMemcpyHostToDevice));
 
     CUDA_CHECK(cudaMemcpyAsync(gpu->d_tm_list, tm_list.data(), tm_bytes,
                                cudaMemcpyHostToDevice, gpu->stream));

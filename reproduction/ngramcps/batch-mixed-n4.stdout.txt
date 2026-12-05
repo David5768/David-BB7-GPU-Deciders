@@ -1,0 +1,45 @@
+BB7 NGramCPS Decider
+Compile-time config: BLOCKS_PER_SM=4, THREADS_PER_BLOCK=256
+
+CUDA devices detected: 1
+Using 1 GPU(s)
+  [0] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (SMs=188, CC=12.0, Clock=2280 MHz, Mem=95.0 GB)
+
+Reading input from: sanity-mixed.txt
+Read 257 seeds from sanity-mixed.txt
+Parsed 257/257 valid TMs
+Ready to process 257 TMs
+
+
+--- round 3 ---
+n=4, max_contexts=200000, max_iterations=2000000, timeout=50ms/TM
+Input TMs: 257
+[GPU 0] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, SMs=188, CC=12.0, Clock=2280 MHz, Mem=95.0 GB
+[GPU 0] Config: blocks=752, threads=256, total_threads=192512, ws_words/thread=130
+[GPU 0] Allocating workspace pool: 95.5 MB (timeout=114000000cycles at 2280000 kHz)
+[GPU 0] Using global workspace kernel
+Waiting for GPU kernels to complete...
+Collecting results...
+
+Round 3 complete:
+  Total processed: 257
+  Nonhalt: 129 (50.19%)
+  Halt: 0 (0.00%)
+  Unknown/Timeout: 128 (49.81%)
+  Time: 0 seconds
+  Rate: 257.0 TM/s
+  -> 128 TMs passed to next round
+Wrote 128 unknown seeds to batch-mixed-n4.unknown_final.txt
+
+FINAL SUMMARY
+Input TMs:          257
+Final unknown:      128 (49.8054%)
+Classified NONHALT: 129 (50.1946%)
+
+Output files:
+  Nonhalt: batch-mixed-n4.nonhalt.txt
+  Unknown: batch-mixed-n4.unknown.txt
+  Log:     batch-mixed-n4.progress.log
+  Final:   batch-mixed-n4.unknown_final.txt
+
+Done.

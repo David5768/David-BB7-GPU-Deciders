@@ -1,0 +1,45 @@
+BB7 NGramCPS Decider
+Compile-time config: BLOCKS_PER_SM=4, THREADS_PER_BLOCK=256
+
+CUDA devices detected: 1
+Using 1 GPU(s)
+  [0] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (SMs=188, CC=12.0, Clock=2280 MHz, Mem=95.0 GB)
+
+Reading input from: oracle-input.txt
+Read 300 seeds from oracle-input.txt
+Parsed 300/300 valid TMs
+Ready to process 300 TMs
+
+
+--- round 1 ---
+n=2, max_contexts=10000, max_iterations=100000, timeout=1000ms/TM
+Input TMs: 300
+[GPU 0] NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, SMs=188, CC=12.0, Clock=2280 MHz, Mem=95.0 GB
+[GPU 0] Config: blocks=752, threads=256, total_threads=192512, ws_words/thread=10
+[GPU 0] Using shared memory kernel, shared_mem=10240 bytes (10.0 KB)
+Waiting for GPU kernels to complete...
+Collecting results...
+
+Round 1 complete:
+  Total processed: 300
+  Nonhalt: 195 (65.00%)
+  Halt: 0 (0.00%)
+  Unknown/Timeout: 105 (35.00%)
+  Time: 0 seconds
+  Rate: 300.0 TM/s
+  -> 105 TMs passed to next round
+Parsed 105/105 valid TMs
+Wrote 105 unknown seeds to combined-host.unknown_final.txt
+
+FINAL SUMMARY
+Input TMs:          300
+Final unknown:      105 (35.0000%)
+Classified NONHALT: 195 (65.0000%)
+
+Output files:
+  Nonhalt: combined-host.nonhalt.txt
+  Unknown: combined-host.unknown.txt
+  Log:     combined-host.progress.log
+  Final:   combined-host.unknown_final.txt
+
+Done.
